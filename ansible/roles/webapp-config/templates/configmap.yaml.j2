@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: csv-processor-app-config
+  namespace: {{ namespace }}
+  labels:
+    app.kubernetes.io/name: csv-processor
+    managed-by: ansible
+data:
+  S3_BUCKET: "{{ app_config.s3_bucket }}"
+  S3_PREFIX: "{{ app_config.s3_prefix }}"
+  AWS_REGION: "{{ app_config.aws_region }}"
+  MAX_PREVIEW_LINES: "{{ app_config.max_preview_lines }}"
+  UPLOAD_DIR: "{{ app_config.upload_dir }}"
+  HISTORY_FILE: "{{ app_config.history_file }}"

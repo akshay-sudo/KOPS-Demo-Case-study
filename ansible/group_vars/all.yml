@@ -1,0 +1,17 @@
+---
+# Application configuration, kept here so app settings live in Ansible
+# rather than being hand-edited inside the cluster or the Helm chart.
+env: dev
+namespace: default
+
+app_config:
+  s3_bucket: soh-csv-processed-dev
+  s3_prefix: dev/processed/
+  aws_region: us-east-1
+  max_preview_lines: "500"
+  upload_dir: /data/uploads
+  history_file: /data/history.json
+
+nginx_config:
+  client_max_body_size: 25m
+  static_cache_expires: 1h

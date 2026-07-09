@@ -1,0 +1,43 @@
+# Values for the upstream autoscaler/cluster-autoscaler Helm chart.
+# Install with:
+#   helm repo add autoscaler https://kubernetes.github.io/autoscaler
+#   helm install cluster-autoscaler autoscaler/cluster-autoscaler \
+#     -n kube-system -f cluster-autoscaler/values.yaml
+
+autoDiscovery:
+  clusterName: kops.k8s.local
+  # Any ASG tagged k8s.io/cluster-autoscaler/enabled=true and
+  # k8s.io/cluster-autoscaler/kops.k8s.local=true (both node IGs are
+  # tagged this way in kops/instancegroups.yaml) is auto-discovered.
+
+awsRegion: us-east-1
+
+cloudProvider: aws
+
+extraArgs:
+  balance-similar-node-groups: true
+  skip-nodes-with-system-pods: false
+  expander: least-waste
+  scale-down-utilization-threshold: "0.5"
+  scale-down-unneeded-time: "10m"
+
+rbac:
+  create: true
+  serviceAccount:
+    create: true
+    name: cluster-autoscaler
+    # Attach an IAM role via kOps IAM instance profile additionalPolicies,
+    # or IRSA if you enable an OIDC provider on the cluster. Minimal policy
+    # needed is in cluster-autoscaler/iam-policy.json.
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 300Mi
+  limits:
+    cpu: 200m
+    memory: 500Mi
+
+nodeSelector:
+  node-role.kubernetes.io/lifecycle: on-demand
+tolerations: []

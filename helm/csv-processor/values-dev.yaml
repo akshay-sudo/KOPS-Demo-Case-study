@@ -1,0 +1,14 @@
+replicaCount: 1
+
+autoscaling:
+  enabled: true
+  minReplicas: 1
+  maxReplicas: 3
+
+app:
+  s3Bucket: soh-csv-processed-dev
+  s3Prefix: dev/processed/
+
+image:
+  app:
+    tag: "dev"

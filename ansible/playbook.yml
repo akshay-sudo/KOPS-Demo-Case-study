@@ -1,0 +1,22 @@
+---
+# Applies application configuration (S3 settings, nginx tuning, etc.) to the
+# running cluster. This is deliberately separate from Helm's `values.yaml`:
+# Helm owns the shape of the Kubernetes objects (Deployment/Service/HPA),
+# Ansible owns config *values* per environment so ops can change app
+# settings without a Helm release.
+#
+# Usage:
+#   ansible-galaxy collection install -r requirements.yml
+#   ansible-playbook -i inventory/hosts.ini playbook.yml \
+#       -e kubeconfig_path=~/.kube/config
+#
+#   # target prod:
+#   ansible-playbook -i inventory/hosts.ini playbook.yml \
+#       -e @env_prod.yml -e kubeconfig_path=~/.kube/config
+
+- name: Configure CSV Processor application
+  hosts: localhost
+  connection: local
+  gather_facts: true
+  roles:
+    - webapp-config

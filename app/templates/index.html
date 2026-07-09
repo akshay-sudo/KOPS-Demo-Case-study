@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>CSV Processor</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+  <div class="container">
+    <h1>CSV Processor</h1>
+    <p class="subtitle">Upload a CSV to parse it, view its contents, and archive it to S3.</p>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash-box">
+          {% for category, message in messages %}
+            <div class="flash {{ category }}">{{ message }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <form action="/upload" method="post" enctype="multipart/form-data" class="upload-form">
+      <input type="file" name="csv_file" accept=".csv" required>
+      <button type="submit">Upload &amp; Process</button>
+    </form>
+
+    <h2>Previously Processed Files</h2>
+    {% if history %}
+    <table class="history-table">
+      <thead>
+        <tr>
+          <th>Filename</th>
+          <th>Processed At (UTC)</th>
+          <th>Rows</th>
+          <th>S3 Status</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in history %}
+        <tr>
+          <td>{{ item.filename }}</td>
+          <td>{{ item.processed_at }}</td>
+          <td>{{ item.row_count }}</td>
+          <td>
+            {% if item.s3_key %}
+              <span class="badge ok">uploaded</span>
+            {% else %}
+              <span class="badge fail">failed</span>
+            {% endif %}
+          </td>
+          <td><a href="/history/{{ item.id }}">View</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+      <p class="empty">No files processed yet.</p>
+    {% endif %}
+  </div>
+  <script src="/static/js/app.js"></script>
+</body>
+</html>

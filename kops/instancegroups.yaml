@@ -1,0 +1,129 @@
+apiVersion: kops.k8s.io/v1alpha2
+kind: InstanceGroup
+metadata:
+  name: master-us-east-1a
+  labels:
+    kops.k8s.io/cluster: kops.k8s.local
+spec:
+  role: ControlPlane
+  image: 099720109477/ubuntu/images/hvm-ssd/ubuntu-jammy-22.04-amd64-server-*
+  machineType: t3.medium
+  minSize: 1
+  maxSize: 1
+  subnets:
+  - us-east-1a
+---
+apiVersion: kops.k8s.io/v1alpha2
+kind: InstanceGroup
+metadata:
+  name: master-us-east-1b
+  labels:
+    kops.k8s.io/cluster: kops.k8s.local
+spec:
+  role: ControlPlane
+  image: 099720109477/ubuntu/images/hvm-ssd/ubuntu-jammy-22.04-amd64-server-*
+  machineType: t3.medium
+  minSize: 1
+  maxSize: 1
+  subnets:
+  - us-east-1b
+---
+apiVersion: kops.k8s.io/v1alpha2
+kind: InstanceGroup
+metadata:
+  name: master-us-east-1c
+  labels:
+    kops.k8s.io/cluster: kops.k8s.local
+spec:
+  role: ControlPlane
+  image: 099720109477/ubuntu/images/hvm-ssd/ubuntu-jammy-22.04-amd64-server-*
+  machineType: t3.medium
+  minSize: 1
+  maxSize: 1
+  subnets:
+  - us-east-1c
+---
+apiVersion: kops.k8s.io/v1alpha2
+kind: InstanceGroup
+metadata:
+  name: bastion
+  labels:
+    kops.k8s.io/cluster: kops.k8s.local
+spec:
+  role: Bastion
+  image: 099720109477/ubuntu/images/hvm-ssd/ubuntu-jammy-22.04-amd64-server-*
+  machineType: t3.micro
+  minSize: 1
+  maxSize: 1
+  subnets:
+  - utility-us-east-1a
+  - utility-us-east-1b
+  - utility-us-east-1c
+---
+# On-demand baseline node group. cluster-autoscaler tags let the
+# autoscaler discover and manage this ASG's desired capacity automatically.
+apiVersion: kops.k8s.io/v1alpha2
+kind: InstanceGroup
+metadata:
+  name: nodes-ondemand
+  labels:
+    kops.k8s.io/cluster: kops.k8s.local
+  annotations:
+    cluster-autoscaler.kubernetes.io/safe-to-evict: "true"
+spec:
+  role: Node
+  image: 099720109477/ubuntu/images/hvm-ssd/ubuntu-jammy-22.04-amd64-server-*
+  machineType: t3.medium
+  minSize: 2
+  maxSize: 6
+  subnets:
+  - us-east-1a
+  - us-east-1b
+  - us-east-1c
+  nodeLabels:
+    node-role.kubernetes.io/lifecycle: on-demand
+  cloudLabels:
+    k8s.io/cluster-autoscaler/enabled: "true"
+    k8s.io/cluster-autoscaler/kops.k8s.local: "true"
+    k8s.io/cluster-autoscaler/node-template/label/node-role.kubernetes.io/lifecycle: on-demand
+---
+# Mixed instance policy node group: combines spot + on-demand capacity
+# across several instance types for cost efficiency and availability.
+apiVersion: kops.k8s.io/v1alpha2
+kind: InstanceGroup
+metadata:
+  name: nodes-mixed
+  labels:
+    kops.k8s.io/cluster: kops.k8s.local
+  annotations:
+    cluster-autoscaler.kubernetes.io/safe-to-evict: "true"
+spec:
+  role: Node
+  image: 099720109477/ubuntu/images/hvm-ssd/ubuntu-jammy-22.04-amd64-server-*
+  machineType: t3.medium
+  minSize: 2
+  maxSize: 10
+  subnets:
+  - us-east-1a
+  - us-east-1b
+  - us-east-1c
+  mixedInstancesPolicy:
+    instances:
+    - t3.medium
+    - t3a.medium
+    - t3.large
+    - t3a.large
+    onDemandAboveBase: 0
+    onDemandBase: 0
+    spotAllocationStrategy: capacity-optimized
+  nodeLabels:
+    node-role.kubernetes.io/lifecycle: spot
+  taints:
+  - key: node-role.kubernetes.io/spot
+    value: "true"
+    effect: PreferNoSchedule
+  cloudLabels:
+    k8s.io/cluster-autoscaler/enabled: "true"
+    k8s.io/cluster-autoscaler/kops.k8s.local: "true"
+    k8s.io/cluster-autoscaler/node-template/label/node-role.kubernetes.io/lifecycle: spot
+    k8s.io/cluster-autoscaler/node-template/taint/node-role.kubernetes.io/spot: "true:PreferNoSchedule"

@@ -1,0 +1,8 @@
+CSV Processor deployed as "{{ include "csv-processor.fullname" . }}" in namespace {{ .Release.Namespace }}.
+
+Check status:
+  kubectl get pods -n {{ .Release.Namespace }} -l app.kubernetes.io/instance={{ .Release.Name }}
+
+Port-forward for a quick look:
+  kubectl port-forward -n {{ .Release.Namespace }} svc/{{ include "csv-processor.fullname" . }} 8080:{{ .Values.service.port }}
+  open http://localhost:8080

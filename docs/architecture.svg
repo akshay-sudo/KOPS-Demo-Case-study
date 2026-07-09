@@ -1,0 +1,142 @@
+<svg viewBox="0 0 1300 900" xmlns="http://www.w3.org/2000/svg" font-family="Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#4a5568"/>
+    </marker>
+  </defs>
+
+  <rect width="1300" height="900" fill="#f7f8fa"/>
+
+  <text x="650" y="40" text-anchor="middle" font-size="24" font-weight="700" fill="#1a202c">SOH Case Study — Architecture</text>
+  <text x="650" y="62" text-anchor="middle" font-size="13" fill="#718096">kOps on AWS · Kubernetes · Helm · Ansible · S3/Glacier</text>
+
+  <!-- AWS boundary -->
+  <rect x="30" y="90" width="1240" height="770" rx="10" fill="none" stroke="#a0aec0" stroke-width="1.5" stroke-dasharray="6,4"/>
+  <text x="48" y="112" font-size="13" font-weight="600" fill="#718096">AWS (us-east-1)</text>
+
+  <!-- VPC boundary -->
+  <rect x="60" y="130" width="820" height="700" rx="8" fill="#ffffff" stroke="#cbd5e0" stroke-width="1.5"/>
+  <text x="78" y="152" font-size="13" font-weight="600" fill="#4a5568">VPC 172.20.0.0/16</text>
+
+  <!-- Utility subnets / bastion -->
+  <rect x="90" y="170" width="220" height="90" rx="6" fill="#ebf8ff" stroke="#4299e1" stroke-width="1.5"/>
+  <text x="200" y="192" text-anchor="middle" font-size="12" font-weight="600" fill="#2b6cb0">Utility Subnets</text>
+  <text x="200" y="212" text-anchor="middle" font-size="12" fill="#2c5282">Bastion Host</text>
+  <text x="200" y="228" text-anchor="middle" font-size="10" fill="#4a5568">(SSH: kops_node key)</text>
+
+  <!-- NAT -->
+  <rect x="340" y="170" width="220" height="90" rx="6" fill="#ebf8ff" stroke="#4299e1" stroke-width="1.5"/>
+  <text x="450" y="192" text-anchor="middle" font-size="12" font-weight="600" fill="#2b6cb0">NAT Gateway</text>
+  <text x="450" y="212" text-anchor="middle" font-size="10" fill="#4a5568">Outbound internet for</text>
+  <text x="450" y="226" text-anchor="middle" font-size="10" fill="#4a5568">private-subnet nodes</text>
+
+  <!-- NLB -->
+  <rect x="590" y="170" width="260" height="90" rx="6" fill="#ebf8ff" stroke="#4299e1" stroke-width="1.5"/>
+  <text x="720" y="192" text-anchor="middle" font-size="12" font-weight="600" fill="#2b6cb0">Network Load Balancer</text>
+  <text x="720" y="212" text-anchor="middle" font-size="10" fill="#4a5568">kube-apiserver (public)</text>
+  <text x="720" y="226" text-anchor="middle" font-size="10" fill="#4a5568">Service (app ingress)</text>
+
+  <!-- Control plane -->
+  <rect x="90" y="290" width="760" height="110" rx="8" fill="#faf5ff" stroke="#9f7aea" stroke-width="1.5"/>
+  <text x="110" y="312" font-size="13" font-weight="600" fill="#6b46c1">Control Plane (private subnets, 3 AZs)</text>
+  <rect x="110" y="325" width="150" height="55" rx="6" fill="#ffffff" stroke="#b794f4"/>
+  <text x="185" y="357" text-anchor="middle" font-size="11" fill="#553c9a">master-us-east-1a</text>
+  <rect x="280" y="325" width="150" height="55" rx="6" fill="#ffffff" stroke="#b794f4"/>
+  <text x="355" y="357" text-anchor="middle" font-size="11" fill="#553c9a">master-us-east-1b</text>
+  <rect x="450" y="325" width="150" height="55" rx="6" fill="#ffffff" stroke="#b794f4"/>
+  <text x="525" y="357" text-anchor="middle" font-size="11" fill="#553c9a">master-us-east-1c</text>
+  <rect x="620" y="325" width="210" height="55" rx="6" fill="#ffffff" stroke="#b794f4"/>
+  <text x="725" y="349" text-anchor="middle" font-size="11" fill="#553c9a">etcd main + events</text>
+  <text x="725" y="365" text-anchor="middle" font-size="10" fill="#805ad5">1 member/AZ, S3 backups</text>
+
+  <!-- Node groups -->
+  <rect x="90" y="420" width="760" height="180" rx="8" fill="#f0fff4" stroke="#48bb78" stroke-width="1.5"/>
+  <text x="110" y="442" font-size="13" font-weight="600" fill="#2f855a">Worker Nodes (private subnets, autoscaled)</text>
+
+  <rect x="110" y="455" width="350" height="130" rx="6" fill="#ffffff" stroke="#68d391"/>
+  <text x="285" y="475" text-anchor="middle" font-size="12" font-weight="600" fill="#2f855a">nodes-ondemand</text>
+  <text x="285" y="492" text-anchor="middle" font-size="10" fill="#4a5568">min 2 / max 6, on-demand</text>
+  <rect x="130" y="502" width="140" height="65" rx="10" fill="#f7fafc" stroke="#a0aec0"/>
+  <text x="200" y="528" text-anchor="middle" font-size="10" font-weight="600" fill="#2d3748">Pod</text>
+  <text x="200" y="542" text-anchor="middle" font-size="9" fill="#4a5568">nginx + flask</text>
+  <text x="200" y="554" text-anchor="middle" font-size="9" fill="#4a5568">shared emptyDir</text>
+  <rect x="290" y="502" width="140" height="65" rx="10" fill="#f7fafc" stroke="#a0aec0"/>
+  <text x="360" y="528" text-anchor="middle" font-size="10" font-weight="600" fill="#2d3748">Pod</text>
+  <text x="360" y="542" text-anchor="middle" font-size="9" fill="#4a5568">nginx + flask</text>
+  <text x="360" y="554" text-anchor="middle" font-size="9" fill="#4a5568">shared emptyDir</text>
+
+  <rect x="480" y="455" width="350" height="130" rx="6" fill="#ffffff" stroke="#68d391"/>
+  <text x="655" y="475" text-anchor="middle" font-size="12" font-weight="600" fill="#2f855a">nodes-mixed</text>
+  <text x="655" y="492" text-anchor="middle" font-size="10" fill="#4a5568">min 2 / max 10, spot (capacity-optimized)</text>
+  <rect x="500" y="502" width="140" height="65" rx="10" fill="#f7fafc" stroke="#a0aec0"/>
+  <text x="570" y="528" text-anchor="middle" font-size="10" font-weight="600" fill="#2d3748">Pod</text>
+  <text x="570" y="542" text-anchor="middle" font-size="9" fill="#4a5568">nginx + flask</text>
+  <text x="570" y="554" text-anchor="middle" font-size="9" fill="#4a5568">shared emptyDir</text>
+  <rect x="660" y="502" width="150" height="65" rx="10" fill="#f7fafc" stroke="#a0aec0"/>
+  <text x="735" y="528" text-anchor="middle" font-size="10" font-weight="600" fill="#2d3748">cluster-autoscaler</text>
+  <text x="735" y="542" text-anchor="middle" font-size="9" fill="#4a5568">watches both ASGs</text>
+  <text x="735" y="554" text-anchor="middle" font-size="9" fill="#4a5568">scales via tags</text>
+
+  <!-- HPA note -->
+  <text x="470" y="612" text-anchor="middle" font-size="10" fill="#2f855a">HPA (CPU 65% / Mem 75%) scales pod replicas across both groups</text>
+
+  <!-- Bastion -> control plane arrow -->
+  <line x1="200" y1="260" x2="200" y2="290" stroke="#4a5568" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- NLB -> app -->
+  <path d="M700,260 C700,340 500,400 470,420" fill="none" stroke="#4a5568" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- App -> S3 -->
+  <path d="M830,540 C950,540 950,500 950,470" fill="none" stroke="#4a5568" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- S3 -->
+  <rect x="930" y="360" width="260" height="120" rx="8" fill="#fffaf0" stroke="#ed8936" stroke-width="1.5"/>
+  <text x="1060" y="382" text-anchor="middle" font-size="13" font-weight="600" fill="#c05621">S3: soh-csv-processed</text>
+  <text x="1060" y="402" text-anchor="middle" font-size="10" fill="#4a5568">Standard (0-30d)</text>
+  <text x="1060" y="418" text-anchor="middle" font-size="10" fill="#4a5568">Standard-IA (30-90d)</text>
+  <text x="1060" y="434" text-anchor="middle" font-size="10" fill="#4a5568">Glacier (90d+)</text>
+  <text x="1060" y="454" text-anchor="middle" font-size="9" fill="#a0522d">Versioned · SSE-S3 · TLS-only</text>
+
+  <!-- kops state -->
+  <rect x="930" y="170" width="260" height="90" rx="8" fill="#fffaf0" stroke="#ed8936" stroke-width="1.5"/>
+  <text x="1060" y="192" text-anchor="middle" font-size="13" font-weight="600" fill="#c05621">S3: kops-project-s3</text>
+  <text x="1060" y="212" text-anchor="middle" font-size="10" fill="#4a5568">kOps cluster state store</text>
+  <text x="1060" y="228" text-anchor="middle" font-size="10" fill="#4a5568">(configBase, gossip DNS)</text>
+
+  <!-- ECR/DockerHub -->
+  <rect x="930" y="510" width="260" height="90" rx="8" fill="#ebf8ff" stroke="#4299e1" stroke-width="1.5"/>
+  <text x="1060" y="532" text-anchor="middle" font-size="12" font-weight="600" fill="#2b6cb0">Docker Hub</text>
+  <text x="1060" y="552" text-anchor="middle" font-size="10" fill="#4a5568">soh-csv-app image</text>
+  <text x="1060" y="566" text-anchor="middle" font-size="10" fill="#4a5568">nginx:alpine image</text>
+
+  <!-- Pull arrow -->
+  <path d="M830,470 C900,510 900,540 930,555" fill="none" stroke="#4a5568" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arrow)"/>
+
+  <!-- Tooling row -->
+  <rect x="60" y="650" width="820" height="160" rx="8" fill="#f7fafc" stroke="#cbd5e0" stroke-width="1.5"/>
+  <text x="78" y="672" font-size="13" font-weight="600" fill="#4a5568">Delivery &amp; Config Tooling</text>
+
+  <rect x="90" y="690" width="180" height="90" rx="6" fill="#ffffff" stroke="#a0aec0"/>
+  <text x="180" y="712" text-anchor="middle" font-size="11" font-weight="600" fill="#2d3748">GitHub</text>
+  <text x="180" y="730" text-anchor="middle" font-size="9" fill="#4a5568">app + infra code</text>
+  <text x="180" y="744" text-anchor="middle" font-size="9" fill="#4a5568">kops / helm / ansible</text>
+
+  <rect x="290" y="690" width="180" height="90" rx="6" fill="#ffffff" stroke="#a0aec0"/>
+  <text x="380" y="712" text-anchor="middle" font-size="11" font-weight="600" fill="#2d3748">Helm Chart</text>
+  <text x="380" y="730" text-anchor="middle" font-size="9" fill="#4a5568">csv-processor</text>
+  <text x="380" y="744" text-anchor="middle" font-size="9" fill="#4a5568">values-dev / values-prod</text>
+
+  <rect x="490" y="690" width="180" height="90" rx="6" fill="#ffffff" stroke="#a0aec0"/>
+  <text x="580" y="712" text-anchor="middle" font-size="11" font-weight="600" fill="#2d3748">Ansible</text>
+  <text x="580" y="730" text-anchor="middle" font-size="9" fill="#4a5568">webapp-config role</text>
+  <text x="580" y="744" text-anchor="middle" font-size="9" fill="#4a5568">app + nginx ConfigMaps</text>
+
+  <rect x="690" y="690" width="170" height="90" rx="6" fill="#ffffff" stroke="#a0aec0"/>
+  <text x="775" y="712" text-anchor="middle" font-size="11" font-weight="600" fill="#2d3748">kOps CLI</text>
+  <text x="775" y="730" text-anchor="middle" font-size="9" fill="#4a5568">cluster + IG lifecycle</text>
+  <text x="775" y="744" text-anchor="middle" font-size="9" fill="#4a5568">gossip DNS (.k8s.local)</text>
+
+  <!-- Legend -->
+  <text x="1060" y="640" font-size="10" fill="#718096">Solid arrow = request flow</text>
+  <text x="1060" y="656" font-size="10" fill="#718096">Dashed arrow = image pull</text>
+</svg>

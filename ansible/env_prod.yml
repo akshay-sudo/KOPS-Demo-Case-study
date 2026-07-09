@@ -1,0 +1,11 @@
+---
+env: prod
+namespace: default
+
+app_config:
+  s3_bucket: soh-csv-processed
+  s3_prefix: prod/processed/
+  aws_region: us-east-1
+  max_preview_lines: "1000"
+  upload_dir: /data/uploads
+  history_file: /data/history.json

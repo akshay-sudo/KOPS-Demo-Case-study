@@ -1,0 +1,150 @@
+apiVersion: kops.k8s.io/v1alpha2
+kind: Cluster
+metadata:
+  name: kops.k8s.local
+  # NOTE: because the cluster name ends in ".k8s.local", kOps automatically
+  # uses gossip-based DNS. It never queries Route53 (public or private
+  # hosted zone) for cluster discovery, so no hosted zone setup is required.
+spec:
+  api:
+    loadBalancer:
+      class: Network
+      type: Public
+  authorization:
+    rbac: {}
+  channel: stable
+  cloudProvider: aws
+  configBase: s3://kops-project-s3/kops.k8s.local
+
+  # References an EC2 key pair that already exists in AWS (created/imported
+  # separately, e.g. `aws ec2 import-key-pair --key-name kops_node ...`).
+  # This is a Cluster-level field, NOT a per-InstanceGroup field — setting
+  # it here means kOps does not create/manage its own key, it just attaches
+  # this existing key pair to every instance's launch template.
+  sshKeyName: kops_node
+
+  # --- etcd: instanceGroup names MUST match the actual master/control-plane
+  # InstanceGroup objects exactly (this was the mismatch fixed earlier).
+  etcdClusters:
+  - cpuRequest: 200m
+    etcdMembers:
+    - encryptedVolume: true
+      instanceGroup: master-us-east-1a
+      name: a
+    - encryptedVolume: true
+      instanceGroup: master-us-east-1b
+      name: b
+    - encryptedVolume: true
+      instanceGroup: master-us-east-1c
+      name: c
+    manager:
+      backupRetentionDays: 90
+    memoryRequest: 100Mi
+    name: main
+  - cpuRequest: 100m
+    etcdMembers:
+    - encryptedVolume: true
+      instanceGroup: master-us-east-1a
+      name: a
+    - encryptedVolume: true
+      instanceGroup: master-us-east-1b
+      name: b
+    - encryptedVolume: true
+      instanceGroup: master-us-east-1c
+      name: c
+    manager:
+      backupRetentionDays: 90
+    memoryRequest: 100Mi
+    name: events
+
+  iam:
+    allowContainerRegistry: true
+    legacy: false
+    # Required so cluster-autoscaler and the app's IRSA role can be attached
+    useServiceAccountExternalPermissions: true
+    additionalPolicies:
+      node: |
+        [
+          {
+            "Effect": "Allow",
+            "Action": [
+              "autoscaling:DescribeAutoScalingGroups",
+              "autoscaling:DescribeAutoScalingInstances",
+              "autoscaling:DescribeLaunchConfigurations",
+              "autoscaling:DescribeScalingActivities",
+              "autoscaling:DescribeTags",
+              "autoscaling:SetDesiredCapacity",
+              "autoscaling:TerminateInstanceInAutoScalingGroup",
+              "autoscaling:UpdateAutoScalingGroup",
+              "ec2:DescribeInstanceTypes",
+              "ec2:DescribeLaunchTemplateVersions"
+            ],
+            "Resource": "*"
+          },
+          {
+            "Effect": "Allow",
+            "Action": [
+              "s3:PutObject",
+              "s3:GetObject",
+              "s3:ListBucket",
+              "s3:PutObjectTagging"
+            ],
+            "Resource": [
+              "arn:aws:s3:::soh-csv-processed",
+              "arn:aws:s3:::soh-csv-processed/*"
+            ]
+          }
+        ]
+
+  kubeProxy:
+    enabled: false
+
+  kubelet:
+    anonymousAuth: false
+
+  kubernetesApiAccess:
+  - 0.0.0.0/0
+  - ::/0
+
+  kubernetesVersion: 1.35.6
+
+  networkCIDR: 172.20.0.0/16
+  networking:
+    cilium:
+      enableNodePort: true
+
+  nonMasqueradeCIDR: 100.64.0.0/10
+
+  sshAccess:
+  - 0.0.0.0/0
+  - ::/0
+
+  subnets:
+  - cidr: 172.20.64.0/18
+    name: us-east-1a
+    type: Private
+    zone: us-east-1a
+  - cidr: 172.20.128.0/18
+    name: us-east-1b
+    type: Private
+    zone: us-east-1b
+  - cidr: 172.20.192.0/18
+    name: us-east-1c
+    type: Private
+    zone: us-east-1c
+  - cidr: 172.20.0.0/21
+    name: utility-us-east-1a
+    type: Utility
+    zone: us-east-1a
+  - cidr: 172.20.8.0/21
+    name: utility-us-east-1b
+    type: Utility
+    zone: us-east-1b
+  - cidr: 172.20.16.0/21
+    name: utility-us-east-1c
+    type: Utility
+    zone: us-east-1c
+
+  topology:
+    dns:
+      type: None

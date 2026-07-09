@@ -1,0 +1,39 @@
+---
+- name: Render app ConfigMap manifest
+  ansible.builtin.template:
+    src: configmap.yaml.j2
+    dest: "/tmp/csv-processor-app-config-{{ env }}.yaml"
+    mode: "0644"
+
+- name: Apply app ConfigMap to the cluster
+  kubernetes.core.k8s:
+    state: present
+    src: "/tmp/csv-processor-app-config-{{ env }}.yaml"
+    kubeconfig: "{{ kubeconfig_path | default(omit) }}"
+
+- name: Render nginx sidecar config
+  ansible.builtin.template:
+    src: nginx-configmap.yaml.j2
+    dest: "/tmp/csv-processor-nginx-config-{{ env }}.yaml"
+    mode: "0644"
+
+- name: Apply nginx ConfigMap to the cluster
+  kubernetes.core.k8s:
+    state: present
+    src: "/tmp/csv-processor-nginx-config-{{ env }}.yaml"
+    kubeconfig: "{{ kubeconfig_path | default(omit) }}"
+
+- name: Roll the deployment so pods pick up the new config
+  kubernetes.core.k8s:
+    state: patched
+    kind: Deployment
+    name: csv-processor
+    namespace: "{{ namespace }}"
+    kubeconfig: "{{ kubeconfig_path | default(omit) }}"
+    definition:
+      spec:
+        template:
+          metadata:
+            annotations:
+              configmap-updated-at: "{{ ansible_date_time.iso8601 }}"
+  when: restart_on_config_change | default(true)

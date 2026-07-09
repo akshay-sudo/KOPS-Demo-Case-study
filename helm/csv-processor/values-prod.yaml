@@ -1,0 +1,24 @@
+replicaCount: 3
+
+autoscaling:
+  enabled: true
+  minReplicas: 3
+  maxReplicas: 10
+  targetCPUUtilizationPercentage: 60
+
+app:
+  s3Bucket: soh-csv-processed
+  s3Prefix: prod/processed/
+
+image:
+  app:
+    tag: "1.0.0"
+
+resources:
+  app:
+    requests:
+      cpu: 200m
+      memory: 256Mi
+    limits:
+      cpu: 1000m
+      memory: 512Mi
